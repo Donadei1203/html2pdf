@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pedido de Compra — NovaTech Soluções</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- FORMULÁRIO DE ENTRADA -->
+    <div class="form-wrapper" id="formSection">
+      <div class="form-header">
+        <div class="brand-mark">NT</div>
+        <h1>Pedido de Compra</h1>
+        <p class="subtitle">Preencha os dados para gerar o documento oficial</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group span2">
+          <label>Número do Pedido</label>
+          <input
+            type="text"
+            id="numeroPedido"
+            placeholder="ex: PC-2024-0042"
+            value="PC-2024-0042"
+          />
+        </div>
+        <div class="form-group">
+          <label>Data de Emissão</label>
+          <input type="date" id="dataEmissao" />
+        </div>
+        <div class="form-group">
+          <label>Data de Entrega Prevista</label>
+          <input type="date" id="dataEntrega" />
+        </div>
+        <div class="form-group span2">
+          <label>Fornecedor</label>
+          <input
+            type="text"
+            id="fornecedor"
+            placeholder="Nome do fornecedor"
+            value="Distribuidora Omega Ltda."
+          />
+        </div>
+        <div class="form-group">
+          <label>CNPJ do Fornecedor</label>
+          <input
+            type="text"
+            id="cnpjFornecedor"
+            placeholder="00.000.000/0001-00"
+            value="12.345.678/0001-99"
+          />
+        </div>
+        <div class="form-group">
+          <label>Centro de Custo</label>
+          <input
+            type="text"
+            id="centroCusto"
+            placeholder="ex: TI-001"
+            value="TI-001 — Infraestrutura"
+          />
+        </div>
+        <div class="form-group">
+          <label>Solicitante</label>
+          <input
+            type="text"
+            id="solicitante"
+            placeholder="Nome do solicitante"
+            value="Shibatão"
+          />
+        </div>
+        <div class="form-group">
+          <label>Aprovador</label>
+          <input
+            type="text"
+            id="aprovador"
+            placeholder="Nome do aprovador"
+            value="Bruno Shibata Lover"
+          />
+        </div>
+      </div>
+
+      <div class="itens-section">
+        <h2>Itens do Pedido</h2>
+        <div class="itens-grid" id="itensGrid">
+          <!-- Itens serão inseridos aqui -->
+        </div>
+        <button class="btn-add" onclick="adicionarItem()">
+          + Adicionar Item
+        </button>
+      </div>
+
+      <div class="form-group full">
+        <label>Observações</label>
+        <textarea
+          id="observacoes"
+          rows="3"
+          placeholder="Informações adicionais, condições de pagamento, instruções de entrega..."
+        >
+Pagamento em 30 dias após entrega. Entrega somente em dias úteis das 08h às 17h. NF-e obrigatória.</textarea
+        >
+      </div>
+
+      <div class="btn-group">
+        <button class="btn-preview" onclick="gerar()">👁 Visualizar</button>
+        <button class="btn-pdf" onclick="gerar(true)">⬇ Baixar PDF</button>
+        <button class="btn-print" onclick="gerar(false, true)">
+          🖨 Imprimir
+        </button>
+      </div>
+    </div>
+
+    <!-- DOCUMENTO GERADO -->
+    <div id="relatorio">
+      <div class="doc-header">
+        <div class="company-block">
+          <div class="company-logo">NT</div>
+          <div class="company-info">
+            <h1 class="company-name">NovaTech Soluções</h1>
+            <p>CNPJ: 98.765.432/0001-10</p>
+            <p>Av. Paulista, 1374 — São Paulo/SP — CEP 01310-100</p>
+            <p>contato@novatech.com.br · (11) 3000-0000</p>
+          </div>
+        </div>
+        <div class="doc-id-block">
+          <div class="doc-label">PEDIDO DE COMPRA</div>
+          <div class="doc-number" id="rNumeroPedido">PC-2024-0042</div>
+          <div class="doc-meta">
+            <span>Emissão: <strong id="rDataEmissao">—</strong></span>
+            <span>Entrega: <strong id="rDataEntrega">—</strong></span>
+            <span>Situação: <span class="badge">PENDENTE</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-section-grid">
+        <div class="doc-section">
+          <h3>Dados do Fornecedor</h3>
+          <p><strong id="rFornecedor">—</strong></p>
+          <p>CNPJ: <span id="rCnpjFornecedor">—</span></p>
+        </div>
+        <div class="doc-section">
+          <h3>Centro de Custo</h3>
+          <p><span id="rCentroCusto">—</span></p>
+        </div>
+      </div>
+
+      <table class="itens-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Descrição do Item</th>
+            <th>Unid.</th>
+            <th>Qtd.</th>
+            <th>Valor Unit.</th>
+            <th>Valor Total</th>
+          </tr>
+        </thead>
+        <tbody id="rItens"></tbody>
+        <tfoot>
+          <tr class="total-row">
+            <td colspan="5">VALOR TOTAL DO PEDIDO</td>
+            <td id="rTotal">R$ 0,00</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="obs-block">
+        <h3>Observações</h3>
+        <p id="rObservacoes">—</p>
+      </div>
+
+      <div class="assinaturas">
+        <div class="assinatura">
+          <div class="assinatura-linha"></div>
+          <p class="assinatura-nome" id="rSolicitante">—</p>
+          <p class="assinatura-cargo">Solicitante</p>
+        </div>
+        <div class="assinatura">
+          <div class="assinatura-linha"></div>
+          <p class="assinatura-nome" id="rAprovador">—</p>
+          <p class="assinatura-cargo">Aprovador</p>
+        </div>
+      </div>
+
+      <div class="doc-footer">
+        <p>
+          Documento gerado eletronicamente · NovaTech Soluções © 2024 · Este
+          documento não tem validade fiscal
+        </p>
+      </div>
+
+      <button class="btn-voltar" onclick="voltar()">← Editar</button>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
